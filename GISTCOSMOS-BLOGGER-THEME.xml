@@ -644,7 +644,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
       <button aria-label='Close search' class='icon-btn' data-close-search='1' type='button'>&#215;</button>
     </div>
     <form action='/search' method='get' role='search'>
-      <input aria-label='Search stories' autocomplete='off' id='gc-search-input' name='q' placeholder='Search stories, topics, discoveries&#8230;' type='text'/>
+      <input aria-label='Search stories' autocomplete='off' id='gc-search-input' name='q' placeholder='Search stories, topics, discoveries…' type='text'/>
       <button class='btn-primary' type='submit'>Search</button>
     </form>
     <div class='gc-search-tags'>
@@ -665,12 +665,12 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
 
 <!-- ============ HOMEPAGE RAILS (real posts via Blogger feed) ============ -->
 <b:if cond='data:blog.url == data:blog.homepageUrl'>
-  <section aria-label='Featured stories' class='wrap gc-hero' id='gc-hero' hidden='hidden'>
+  <section aria-label='Featured stories' class='wrap gc-hero' hidden='hidden' id='gc-hero'>
     <div id='gc-hero-main'/>
     <div class='hero-side' id='gc-hero-side'/>
   </section>
 
-  <section aria-label='Trending now' class='wrap gc-section gc-rail' id='gc-trending' hidden='hidden'>
+  <section aria-label='Trending now' class='wrap gc-section gc-rail' hidden='hidden' id='gc-trending'>
     <div class='section-head'>
       <div><p class='label'>Most talked about</p><h2>Trending Now</h2></div>
       <a class='view-all' href='/search/label/Trending'>View all &#8594;</a>
@@ -703,7 +703,25 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
       </b:if>
 
       <b:section id='main' maxwidgets='1' name='Main' showaddelement='no'>
-        <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' visible='true'>
+        <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='1'>
+          <b:widget-settings>
+            <b:widget-setting name='showDateHeader'>false</b:widget-setting>
+            <b:widget-setting name='showShareButtons'>true</b:widget-setting>
+            <b:widget-setting name='authorLabel'>By</b:widget-setting>
+            <b:widget-setting name='showCommentLink'>true</b:widget-setting>
+            <b:widget-setting name='showAuthor'>false</b:widget-setting>
+            <b:widget-setting name='style.unittype'>TextAndImage</b:widget-setting>
+            <b:widget-setting name='reactionsLabel'/>
+            <b:widget-setting name='showAuthorProfile'>false</b:widget-setting>
+            <b:widget-setting name='style.layout'>1x1</b:widget-setting>
+            <b:widget-setting name='showLabels'>true</b:widget-setting>
+            <b:widget-setting name='showLocation'>true</b:widget-setting>
+            <b:widget-setting name='showTimestamp'>true</b:widget-setting>
+            <b:widget-setting name='postsPerAd'>3</b:widget-setting>
+            <b:widget-setting name='showBacklinks'>false</b:widget-setting>
+            <b:widget-setting name='showInlineAds'>true</b:widget-setting>
+            <b:widget-setting name='showReactions'>false</b:widget-setting>
+          </b:widget-settings>
           <b:includable id='main' var='top'>
             <b:if cond='data:blog.pageType == &quot;item&quot; or data:blog.pageType == &quot;static_page&quot;'>
               <b:loop values='data:posts' var='post'>
@@ -724,36 +742,69 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
               <b:include name='nextprev'/>
             </b:if>
           </b:includable>
-
-          <!-- Card used on index / label / search / archive -->
-          <b:includable id='post-card' var='post'>
-            <article class='post-card reveal'>
-              <a class='card-media' expr:href='data:post.url' expr:title='data:post.title'>
-                <b:if cond='data:post.firstImageUrl'>
-                  <img expr:alt='data:post.title' expr:src='data:post.firstImageUrl' loading='lazy'/>
-                <b:else/>
-                  <span class='card-media-empty' aria-hidden='true'>GC</span>
-                </b:if>
-              </a>
-              <b:if cond='data:post.labels'>
-                <b:loop values='data:post.labels' var='label'>
-                  <b:if cond='data:label.isFirst'>
-                    <span class='label'><a expr:href='data:label.url' rel='tag'><data:label.name/></a></span>
-                  </b:if>
-                </b:loop>
+          <b:includable id='backlinkDeleteIcon' var='backlink'/>
+          <b:includable id='backlinks' var='post'/>
+          <b:includable id='comment-form' var='post'/>
+          <b:includable id='commentDeleteIcon' var='comment'/>
+          <b:includable id='commentList' var='comments'/>
+          <b:includable id='comment_count_picker' var='post'>
+  <a class='comment-link' expr:href='data:post.addCommentUrl' expr:onclick='data:post.addCommentOnclick'>
+    <data:post.commentLabelFull/>:
+  </a>
+</b:includable>
+          <b:includable id='comment_picker' var='post'>
+  <b:if cond='data:post.showThreadedComments'>
+    <b:include data='post' name='threaded_comments'/>
+  <b:else/>
+    <b:include data='post' name='comments'/>
+  </b:if>
+</b:includable>
+          <b:includable id='comments' var='post'>
+            <section aria-label='Comments' class='gc-comments' id='comments'>
+              <h2 class='widget-title'>Comments (<data:post.numComments/>)</h2>
+              <b:if cond='data:post.comments'>
+                <div class='comment-list'>
+                  <b:loop values='data:post.comments' var='comment'>
+                    <article class='comment-item' expr:id='data:comment.anchorName'>
+                      <p class='comment-meta'><strong><data:comment.author/></strong> &#183; <data:comment.timestamp/></p>
+                      <div class='comment-body'><data:comment.body/></div>
+                    </article>
+                  </b:loop>
+                </div>
               </b:if>
-              <h3><a expr:href='data:post.url'><data:post.title/></a></h3>
-              <b:if cond='data:post.snippet'>
-                <p class='excerpt'><data:post.snippet/></p>
+              <b:if cond='data:post.allowComments'>
+                <iframe class='comment-editor' expr:src='data:post.commentFormIframeSrc' frameborder='0' id='comment-editor' name='comment-editor' scrolling='no' title='Leave a comment'/>
               </b:if>
-              <p class='post-meta'>
-                <data:post.dateHeader/>
-                <b:if cond='data:post.author'> &#183; <data:post.author/></b:if>
-              </p>
-            </article>
+            </section>
           </b:includable>
-
-          <!-- Full article / static page -->
+          <b:includable id='feedLinks'/>
+          <b:includable id='feedLinksBody' var='links'>
+  <div class='feed-links'>
+  <data:feedLinksMsg/>
+  <b:loop values='data:links' var='f'>
+     <a class='feed-link' expr:href='data:f.url' expr:type='data:f.mimeType' target='_blank'><data:f.name/> (<data:f.feedType/>)</a>
+  </b:loop>
+  </div>
+</b:includable>
+          <b:includable id='iframe_comments' var='post'/>
+          <b:includable id='mobile-index-post' var='post'/>
+          <b:includable id='mobile-main' var='top'/>
+          <b:includable id='mobile-nextprev'/>
+          <b:includable id='mobile-post' var='post'/>
+          <b:includable id='nextprev'>
+            <nav aria-label='More stories' class='gc-pager'>
+              <span>
+                <b:if cond='data:newerPageUrl'>
+                  <a class='btn-outline' expr:href='data:newerPageUrl'>&#8592; Newer</a>
+                </b:if>
+              </span>
+              <span>
+                <b:if cond='data:olderPageUrl'>
+                  <a class='btn-outline' expr:href='data:olderPageUrl'>Older &#8594;</a>
+                </b:if>
+              </span>
+            </nav>
+          </b:includable>
           <b:includable id='post' var='post'>
             <article class='gc-article' id='gc-article'>
               <nav aria-label='Breadcrumb' class='breadcrumb'>
@@ -797,7 +848,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
                 </div>
               </div>
 
-              <div class='share-row' aria-label='Share this story'>
+              <div aria-label='Share this story' class='share-row'>
                 <span class='share-label'>Share</span>
                 <a class='share-btn' data-share='x' href='#' rel='noopener' target='_blank'>X</a>
                 <a class='share-btn' data-share='facebook' href='#' rel='noopener' target='_blank'>Facebook</a>
@@ -819,7 +870,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
               <aside aria-label='Advertisement' class='ad-slot' data-ad-placement='in_article' data-ads-enabled='false'>Advertisement</aside>
 
               <b:if cond='data:post.labels'>
-                <div class='article-tags' aria-label='Tags'>
+                <div aria-label='Tags' class='article-tags'>
                   <b:loop values='data:post.labels' var='label'>
                     <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
                   </b:loop>
@@ -843,56 +894,275 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
               </b:if>
             </article>
           </b:includable>
-
-          <b:includable id='nextprev'>
-            <nav aria-label='More stories' class='gc-pager'>
-              <span>
-                <b:if cond='data:newerPageUrl'>
-                  <a class='btn-outline' expr:href='data:newerPageUrl'>&#8592; Newer</a>
+          <b:includable id='post-card' var='post'>
+            <article class='post-card reveal'>
+              <a class='card-media' expr:href='data:post.url' expr:title='data:post.title'>
+                <b:if cond='data:post.firstImageUrl'>
+                  <img expr:alt='data:post.title' expr:src='data:post.firstImageUrl' loading='lazy'/>
+                <b:else/>
+                  <span aria-hidden='true' class='card-media-empty'>GC</span>
                 </b:if>
-              </span>
-              <span>
-                <b:if cond='data:olderPageUrl'>
-                  <a class='btn-outline' expr:href='data:olderPageUrl'>Older &#8594;</a>
-                </b:if>
-              </span>
-            </nav>
-          </b:includable>
-
-          <b:includable id='status-message'/>
-          <b:includable id='feedLinks'/>
-          <b:includable id='backlinkDeleteIcon' var='backlink'/>
-          <b:includable id='backlinks' var='post'/>
-          <b:includable id='commentDeleteIcon' var='comment'/>
-          <b:includable id='comment-form' var='post'/>
-          <b:includable id='commentList' var='comments'/>
-          <b:includable id='comments' var='post'>
-            <section aria-label='Comments' class='gc-comments' id='comments'>
-              <h2 class='widget-title'>Comments (<data:post.numComments/>)</h2>
-              <b:if cond='data:post.comments'>
-                <div class='comment-list'>
-                  <b:loop values='data:post.comments' var='comment'>
-                    <article class='comment-item' expr:id='data:comment.anchorName'>
-                      <p class='comment-meta'><strong><data:comment.author/></strong> &#183; <data:comment.timestamp/></p>
-                      <div class='comment-body'><data:comment.body/></div>
-                    </article>
-                  </b:loop>
-                </div>
+              </a>
+              <b:if cond='data:post.labels'>
+                <b:loop values='data:post.labels' var='label'>
+                  <b:if cond='data:label.isFirst'>
+                    <span class='label'><a expr:href='data:label.url' rel='tag'><data:label.name/></a></span>
+                  </b:if>
+                </b:loop>
               </b:if>
-              <b:if cond='data:post.allowComments'>
-                <iframe class='comment-editor' expr:src='data:post.commentFormIframeSrc' frameborder='0' id='comment-editor' name='comment-editor' scrolling='no' title='Leave a comment'/>
+              <h3><a expr:href='data:post.url'><data:post.title/></a></h3>
+              <b:if cond='data:post.snippet'>
+                <p class='excerpt'><data:post.snippet/></p>
               </b:if>
-            </section>
+              <p class='post-meta'>
+                <data:post.dateHeader/>
+                <b:if cond='data:post.author'> &#183; <data:post.author/></b:if>
+              </p>
+            </article>
           </b:includable>
-          <b:includable id='iframe_comments' var='post'/>
-          <b:includable id='mobile-index-post' var='post'/>
-          <b:includable id='mobile-main' var='top'/>
-          <b:includable id='mobile-nextprev'/>
-          <b:includable id='mobile-post' var='post'/>
           <b:includable id='postQuickEdit' var='post'/>
           <b:includable id='shareButtons' var='post'/>
+          <b:includable id='status-message'/>
           <b:includable id='threaded-comment-form' var='post'/>
           <b:includable id='threadedComments' var='post'/>
+          <b:includable id='threaded_comment_js' var='post'>
+  <script async='async' expr:src='data:post.commentSrc' type='text/javascript'/>
+
+  <script type='text/javascript'>
+    (function() {
+      var items = <data:post.commentJso/>;
+      var msgs = <data:post.commentMsgs/>;
+      var config = <data:post.commentConfig/>;
+
+// <![CDATA[
+      var cursor = null;
+      if (items && items.length > 0) {
+        cursor = parseInt(items[items.length - 1].timestamp) + 1;
+      }
+
+      var bodyFromEntry = function(entry) {
+        var text = (entry &&
+                    ((entry.content && entry.content.$t) ||
+                     (entry.summary && entry.summary.$t))) ||
+            '';
+        if (entry && entry.gd$extendedProperty) {
+          for (var k in entry.gd$extendedProperty) {
+            if (entry.gd$extendedProperty[k].name == 'blogger.contentRemoved') {
+              return '<span class="deleted-comment">' + text + '</span>';
+            }
+          }
+        }
+        return text;
+      }
+
+      var parse = function(data) {
+        cursor = null;
+        var comments = [];
+        if (data && data.feed && data.feed.entry) {
+          for (var i = 0, entry; entry = data.feed.entry[i]; i++) {
+            var comment = {};
+            // comment ID, parsed out of the original id format
+            var id = /blog-(\d+).post-(\d+)/.exec(entry.id.$t);
+            comment.id = id ? id[2] : null;
+            comment.body = bodyFromEntry(entry);
+            comment.timestamp = Date.parse(entry.published.$t) + '';
+            if (entry.author && entry.author.constructor === Array) {
+              var auth = entry.author[0];
+              if (auth) {
+                comment.author = {
+                  name: (auth.name ? auth.name.$t : undefined),
+                  profileUrl: (auth.uri ? auth.uri.$t : undefined),
+                  avatarUrl: (auth.gd$image ? auth.gd$image.src : undefined)
+                };
+              }
+            }
+            if (entry.link) {
+              if (entry.link[2]) {
+                comment.link = comment.permalink = entry.link[2].href;
+              }
+              if (entry.link[3]) {
+                var pid = /.*comments\/default\/(\d+)\?.*/.exec(entry.link[3].href);
+                if (pid && pid[1]) {
+                  comment.parentId = pid[1];
+                }
+              }
+            }
+            comment.deleteclass = 'item-control blog-admin';
+            if (entry.gd$extendedProperty) {
+              for (var k in entry.gd$extendedProperty) {
+                if (entry.gd$extendedProperty[k].name == 'blogger.itemClass') {
+                  comment.deleteclass += ' ' + entry.gd$extendedProperty[k].value;
+                } else if (entry.gd$extendedProperty[k].name == 'blogger.displayTime') {
+                  comment.displayTime = entry.gd$extendedProperty[k].value;
+                }
+              }
+            }
+            comments.push(comment);
+          }
+        }
+        return comments;
+      };
+
+      var paginator = function(callback) {
+        if (hasMore()) {
+          var url = config.feed + '?alt=json&v=2&orderby=published&reverse=false&max-results=50';
+          if (cursor) {
+            url += '&published-min=' + new Date(cursor).toISOString();
+          }
+          window.bloggercomments = function(data) {
+            var parsed = parse(data);
+            cursor = parsed.length < 50 ? null
+                : parseInt(parsed[parsed.length - 1].timestamp) + 1
+            callback(parsed);
+            window.bloggercomments = null;
+          }
+          url += '&callback=bloggercomments';
+          var script = document.createElement('script');
+          script.type = 'text/javascript';
+          script.src = url;
+          document.getElementsByTagName('head')[0].appendChild(script);
+        }
+      };
+      var hasMore = function() {
+        return !!cursor;
+      };
+      var getMeta = function(key, comment) {
+        if ('iswriter' == key) {
+          var matches = !!comment.author
+              && comment.author.name == config.authorName
+              && comment.author.profileUrl == config.authorUrl;
+          return matches ? 'true' : '';
+        } else if ('deletelink' == key) {
+          return config.baseUri + '/comment/delete/'
+               + config.blogId + '/' + comment.id;
+        } else if ('deleteclass' == key) {
+          return comment.deleteclass;
+        }
+        return '';
+      };
+
+      var replybox = null;
+      var replyUrlParts = null;
+      var replyParent = undefined;
+
+      var onReply = function(commentId, domId) {
+        if (replybox == null) {
+          // lazily cache replybox, and adjust to suit this style:
+          replybox = document.getElementById('comment-editor');
+          if (replybox != null) {
+            replybox.height = '250px';
+            replybox.style.display = 'block';
+            replyUrlParts = replybox.src.split('#');
+          }
+        }
+        if (replybox && (commentId !== replyParent)) {
+          replybox.src = '';
+          document.getElementById(domId).insertBefore(replybox, null);
+          replybox.src = replyUrlParts[0]
+              + (commentId ? '&parentID=' + commentId : '')
+              + '#' + replyUrlParts[1];
+          replyParent = commentId;
+        }
+      };
+
+      var hash = (window.location.hash || '#').substring(1);
+      var startThread, targetComment;
+      if (/^comment-form_/.test(hash)) {
+        startThread = hash.substring('comment-form_'.length);
+      } else if (/^c[0-9]+$/.test(hash)) {
+        targetComment = hash.substring(1);
+      }
+
+      // Configure commenting API:
+      var configJso = {
+        'maxDepth': config.maxThreadDepth
+      };
+      var provider = {
+        'id': config.postId,
+        'data': items,
+        'loadNext': paginator,
+        'hasMore': hasMore,
+        'getMeta': getMeta,
+        'onReply': onReply,
+        'rendered': true,
+        'initComment': targetComment,
+        'initReplyThread': startThread,
+        'config': configJso,
+        'messages': msgs
+      };
+
+      var render = function() {
+        if (window.goog && window.goog.comments) {
+          var holder = document.getElementById('comment-holder');
+          window.goog.comments.render(holder, provider);
+        }
+      };
+
+      // render now, or queue to render when library loads:
+      if (window.goog && window.goog.comments) {
+        render();
+      } else {
+        window.goog = window.goog || {};
+        window.goog.comments = window.goog.comments || {};
+        window.goog.comments.loadQueue = window.goog.comments.loadQueue || [];
+        window.goog.comments.loadQueue.push(render);
+      }
+    })();
+// ]]>
+  </script>
+</b:includable>
+          <b:includable id='threaded_comments' var='post'>
+  <div class='comments' id='comments'>
+    <a name='comments'/>
+    <h4><data:post.commentLabelFull/>:</h4>
+
+    <div class='comments-content'>
+      <b:include cond='data:post.embedCommentForm' data='post' name='threaded_comment_js'/>
+      <div id='comment-holder'>
+         <data:post.commentHtml/>
+      </div>
+    </div>
+
+    <p class='comment-footer'>
+      <b:if cond='data:post.allowNewComments'>
+        <b:include data='post' name='threaded-comment-form'/>
+      <b:else/>
+        <data:post.noNewCommentsText/>
+      </b:if>
+    </p>
+
+    <b:if cond='data:showCmtPopup'>
+      <div id='comment-popup'>
+        <iframe allowtransparency='true' frameborder='0' id='comment-actions' name='comment-actions' scrolling='no'>
+        </iframe>
+      </div>
+    </b:if>
+
+    <div id='backlinks-container'>
+    <div expr:id='data:widget.instanceId + &quot;_backlinks-container&quot;'>
+    </div>
+    </div>
+  </div>
+</b:includable>
+        </b:widget>
+        <b:widget id='AdSense1' locked='false' title='' type='AdSense' version='2' visible='true'>
+          <b:includable id='main'>
+  <div class='widget-content'>
+    <b:if cond='data:adCode'>
+      <data:adCode/>
+    <b:else/>
+      <b:include name='defaultAdUnit'/>
+    </b:if>
+  </div>
+</b:includable>
+          <b:includable id='defaultAdUnit'>
+  <ins class='adsbygoogle' data-ad-format='auto' expr:data-ad-client='data:adClientId ?: data:blog.adsenseClientId' expr:data-ad-host='data:blog.adsenseHostId' expr:style='data:style ?: &quot;display: block;&quot;'>
+    <b:attr cond='not data:blog.analytics4' expr:value='data:blog.analyticsAccountNumber' name='data-analytics-uacct'/>
+  </ins>
+  <script>
+   (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</b:includable>
         </b:widget>
       </b:section>
     </div>
@@ -901,7 +1171,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
     <b:if cond='data:blog.pageType == &quot;index&quot;'>
       <aside aria-label='Sidebar' class='gc-sidebar'>
         <b:section id='sidebar' name='Sidebar' showaddelement='yes'>
-          <b:widget id='PopularPosts1' locked='false' title='Most Read' type='PopularPosts' visible='true'>
+          <b:widget id='PopularPosts1' locked='false' title='Most Read' type='PopularPosts' version='1'>
             <b:widget-settings>
               <b:widget-setting name='numItemsToShow'>5</b:widget-setting>
               <b:widget-setting name='showThumbnails'>true</b:widget-setting>
@@ -922,8 +1192,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
               </div>
             </b:includable>
           </b:widget>
-
-          <b:widget id='Label1' locked='false' title='Categories' type='Label' visible='true'>
+          <b:widget id='Label1' locked='false' title='Categories' type='Label' version='1'>
             <b:widget-settings>
               <b:widget-setting name='sorting'>ALPHA</b:widget-setting>
               <b:widget-setting name='display'>LIST</b:widget-setting>
@@ -940,14 +1209,114 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
               </div>
             </b:includable>
           </b:widget>
-
-          <b:widget id='HTML1' locked='false' title='The Briefing' type='HTML' visible='true'>
+          <b:widget id='Header1' locked='false' title='Gist Cosmos (Header)' type='Header'>
             <b:widget-settings>
-              <b:widget-setting name='content'>&lt;div class=&quot;sidebar-newsletter&quot;&gt;&lt;p class=&quot;label&quot;&gt;The Briefing&lt;/p&gt;&lt;p style=&quot;line-height:1.7;color:var(--muted)&quot;&gt;Stories worth your attention, delivered thoughtfully.&lt;/p&gt;&lt;form class=&quot;newsletter-form&quot; data-newsletter=&quot;1&quot;&gt;&lt;input type=&quot;email&quot; required=&quot;required&quot; placeholder=&quot;Your email address&quot; aria-label=&quot;Email address&quot;/&gt;&lt;button class=&quot;btn-primary&quot; type=&quot;submit&quot;&gt;Subscribe&lt;/button&gt;&lt;/form&gt;&lt;p class=&quot;newsletter-msg&quot;&gt;&lt;/p&gt;&lt;/div&gt;</b:widget-setting>
+              <b:widget-setting name='displayUrl'>https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEieUpmB_AP4_qUpPZtAellB2qC74SVc5u-i7Sris8Hi74TUQol2svviy8WpBcWao6VbOv3PAt-7A7D-nKM2kuRzTRwep8Jqxk7SsWU9C-lOBuz7oCmi9ZLnXEdJyUj4tufv_3sr9dpuo5ibRqodOxinvoXB1Otbw52yfbNzw8t5gKwVlVpKRl77D_pICYE/s1881/gistcosmos-logo.png</b:widget-setting>
+              <b:widget-setting name='displayHeight'>505</b:widget-setting>
+              <b:widget-setting name='sectionWidth'>-1</b:widget-setting>
+              <b:widget-setting name='useImage'>true</b:widget-setting>
+              <b:widget-setting name='shrinkToFit'>true</b:widget-setting>
+              <b:widget-setting name='imagePlacement'>REPLACE</b:widget-setting>
+              <b:widget-setting name='displayWidth'>1881</b:widget-setting>
             </b:widget-settings>
             <b:includable id='main'>
-              <data:content/>
-            </b:includable>
+
+  <b:if cond='data:useImage'>
+    <b:if cond='data:imagePlacement == &quot;BEHIND&quot;'>
+      <!--
+      Show image as background to text. You can't really calculate the width
+      reliably in JS because margins are not taken into account by any of
+      clientWidth, offsetWidth or scrollWidth, so we don't force a minimum
+      width if the user is using shrink to fit.
+      This results in a margin-width's worth of pixels being cropped. If the
+      user is not using shrink to fit then we expand the header.
+      -->
+      <b:if cond='data:mobile'>
+        <div id='header-inner'>
+          <div class='titlewrapper' style='background: transparent'>
+            <h1 class='title' style='background: transparent; border-width: 0px'>
+              <b:include name='title'/>
+            </h1>
+          </div>
+          <b:include name='description'/>
+        </div>
+      <b:else/>
+        <b:with value='data:shrinkToFit ? &quot;background-size: 100%;&quot; : &quot;&quot;' var='backgroundSizeStyle'>
+        <div expr:style='&quot;background-image: url(\&quot;&quot; + data:sourceUrl + &quot;\&quot;); &quot;                      + &quot;background-position: &quot;                      + data:backgroundPositionStyleStr + &quot;; &quot;                      + data:widthStyleStr                      + data:heightStyleStr                      + &quot;background-repeat: no-repeat; &quot;                      + data:backgroundSizeStyle' id='header-inner'>
+          <div class='titlewrapper' style='background: transparent'>
+            <h1 class='title' style='background: transparent; border-width: 0px'>
+              <b:include name='title'/>
+            </h1>
+          </div>
+          <b:include name='description'/>
+        </div>
+        </b:with>
+      </b:if>
+    <b:else/>
+      <!--Show the image only-->
+      <div id='header-inner'>
+        <a expr:href='data:blog.homepageUrl' style='display: block'>
+          <img expr:alt='data:title' expr:height='data:height' expr:id='data:widget.instanceId + &quot;_headerimg&quot;' expr:src='data:sourceUrl' expr:width='data:width' style='display: block'>
+            <b:attr cond='data:shrinkToFit' name='class' value='header-widget-img-shrink-to-fit'/>
+        </img>
+        </a>
+        <!--Show the description-->
+        <b:if cond='data:imagePlacement == &quot;BEFORE_DESCRIPTION&quot;'>
+          <b:include name='description'/>
+        </b:if>
+      </div>
+    </b:if>
+  <b:else/>
+    <!--No header image -->
+    <div id='header-inner'>
+      <div class='titlewrapper'>
+        <h1 class='title'>
+          <b:include name='title'/>
+        </h1>
+      </div>
+      <b:include name='description'/>
+    </div>
+  </b:if>
+  <b:include cond='data:shrinkToFit and data:imagePlacement != &quot;BEHIND&quot;' name='shrinkToFitStyle'/>
+</b:includable>
+            <b:includable id='description'>
+  <div class='descriptionwrapper'>
+    <p class='description'><span><data:description/></span></p>
+  </div>
+</b:includable>
+            <b:includable id='shrinkToFitStyle'>
+  <style type='text/css'>
+    .header-widget-img-shrink-to-fit {
+      max-width: 100%;
+      height: auto;
+      object-fit: scale-down;
+    }
+  </style>
+</b:includable>
+            <b:includable id='title'>
+  <b:tag cond='data:blog.url != data:blog.homepageUrl' expr:href='data:blog.homepageUrl' name='a'>
+    <data:title/>
+  </b:tag>
+</b:includable>
+          </b:widget>
+          <b:widget id='AdSense2' locked='false' title='' type='AdSense' version='2' visible='true'>
+            <b:includable id='main'>
+  <div class='widget-content'>
+    <b:if cond='data:adCode'>
+      <data:adCode/>
+    <b:else/>
+      <b:include name='defaultAdUnit'/>
+    </b:if>
+  </div>
+</b:includable>
+            <b:includable id='defaultAdUnit'>
+  <ins class='adsbygoogle' data-ad-format='auto' expr:data-ad-client='data:adClientId ?: data:blog.adsenseClientId' expr:data-ad-host='data:blog.adsenseHostId' expr:style='data:style ?: &quot;display: block;&quot;'>
+    <b:attr cond='not data:blog.analytics4' expr:value='data:blog.analyticsAccountNumber' name='data-analytics-uacct'/>
+  </ins>
+  <script>
+   (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</b:includable>
           </b:widget>
         </b:section>
 
@@ -962,7 +1331,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
 <aside aria-label='Advertisement' class='ad-slot' data-ad-placement='homepage_feed' data-ads-enabled='false'>Advertisement</aside>
 
 <b:if cond='data:blog.url == data:blog.homepageUrl'>
-  <section aria-label='Editor picks' class='wrap gc-section gc-rail' id='gc-editor' hidden='hidden'>
+  <section aria-label='Editor picks' class='wrap gc-section gc-rail' hidden='hidden' id='gc-editor'>
     <div class='section-head'>
       <div><p class='label'>Chosen by our editors</p><h2>Editor&#8217;s Picks</h2></div>
       <a class='view-all' href='/search/label/Editor%20Picks'>View all &#8594;</a>
@@ -970,7 +1339,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
     <div class='rail-grid' id='gc-editor-grid'/>
   </section>
 
-  <section aria-label='Recommended stories' class='wrap gc-section gc-rail gc-recommended' id='gc-recommended' hidden='hidden'>
+  <section aria-label='Recommended stories' class='wrap gc-section gc-rail gc-recommended' hidden='hidden' id='gc-recommended'>
     <div class='section-head'>
       <div><p class='label'>For you</p><h2>Recommended</h2></div>
       <a class='view-all' href='/search/label/Recommended'>View all &#8594;</a>
@@ -1013,7 +1382,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
 
 <!-- Related stories (article pages, populated by label feed) -->
 <b:if cond='data:blog.pageType == &quot;item&quot;'>
-  <section aria-label='Related stories' class='gc-related' id='gc-related' hidden='hidden'>
+  <section aria-label='Related stories' class='gc-related' hidden='hidden' id='gc-related'>
     <div class='section-head'>
       <div><p class='label'>Keep reading</p><h2>Related Stories</h2></div>
     </div>
@@ -1080,17 +1449,8 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
         <li><a href='/feeds/posts/default'>RSS Feed</a></li>
       </ul>
     </nav>
-    <div>
-      <h3 class='footer-title'>The Briefing</h3>
-      <p class='footer-desc' style='margin-top:0'>Stories worth your attention, delivered thoughtfully.</p>
-      <form class='newsletter-form' data-newsletter='1'>
-        <input aria-label='Email address' placeholder='Your email address' required='required' type='email'/>
-        <button class='btn-primary' type='submit'>Subscribe</button>
-      </form>
-      <p class='newsletter-msg'/>
-    </div>
-  </div>
-  <!-- Ad container: footer (DISABLED) -->
+</div>
+    <!-- Ad container: footer (DISABLED) -->
   <aside aria-label='Advertisement' class='ad-slot' data-ad-placement='footer' data-ads-enabled='false'>Advertisement</aside>
   <div class='footer-bottom'>
     <div class='wrap'>&#169; <span id='gc-year'>2026</span> GistCosmos. All rights reserved.</div>
@@ -1414,5 +1774,20 @@ if(topBtn)topBtn.addEventListener('click',function(){window.scrollTo({top:0,beha
 })();
 //]]>
 </script>
+<style>/* GC fixes 2026-12-29: hero flash, dark sidebar, residual default widgets */.reveal{animation:none!important;opacity:1!important;transform:none!important}.widget.BlogSearch,.widget.BlogArchive,.widget.Attribution,.widget.ReportAbuse,.widget.PageList,.widget.Profile,.widget.FeaturedPost{display:none!important}[data-theme=&#39;dark&#39;] aside .Header img,[data-theme=&#39;dark&#39;] .sidebar .Header img,[data-theme=&#39;dark&#39;] aside img[alt=&#39;Gist Cosmos&#39;]{background:#f7f1e3!important;padding:8px 12px;border-radius:10px}[data-theme=&#39;dark&#39;] input[type=&#39;search&#39;],[data-theme=&#39;dark&#39;] aside input,[data-theme=&#39;dark&#39;] .sidebar input{background:#1d1d1d!important;color:#f5efe2!important;border-color:#4a4a4a!important}</style>
+<script>//<![CDATA[
+(function(){function fix(){document.querySelectorAll('.byline-sub,.article-meta,.byline,.meta').forEach(function(el){if(el.textContent.indexOf('&#183;')>-1){el.textContent=el.textContent.replace(/\s*&#183;\s*/g,' \u00B7 ');}});var cur=document.querySelector('[aria-current="page"]');var h=document.querySelector('h1.article-title,h1.post-title,article h1,h1');if(cur&&h&&cur.textContent.trim()==='Story'){var t=h.textContent.trim();cur.textContent=t.length>72?t.slice(0,72).trim()+'\u2026':t;}var dek=document.querySelector('.article-standfirst,.standfirst,.post-snippet');if(dek){var s=dek.textContent.trim();if(s.slice(-3)==='...'){s=s.slice(0,-3).trim();var i=s.lastIndexOf(' ');if(i>40)s=s.slice(0,i);dek.textContent=s+'\u2026';}}}fix();setTimeout(fix,600);})();
+//]]></script>
+<style>[data-theme=dark] aside .Header img,[data-theme=dark] .sidebar .Header img{background:#f7f1e3!important;padding:8px 12px;border-radius:10px}[data-theme=dark] input[type=search],[data-theme=dark] aside input,[data-theme=dark] .sidebar input{background:#1d1d1d!important;color:#f5efe2!important;border-color:#4a4a4a!important}</style>
+<script>//<![CDATA[
+setTimeout(function(){document.querySelectorAll('.article-standfirst').forEach(function(el){el.textContent=el.textContent.trim().replace(/\.{3}\s*$/,'\u2026');});},1200);
+//]]></script>
+<style>/* GC refine: one newsletter, branding, Vercel-quality polish */body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}h1,h2,h3{letter-spacing:-.012em}.footer-grid&gt;div:last-child{display:none!important}@media(min-width:861px){.footer-grid{grid-template-columns:1.6fr 1fr 1fr!important}}.brand img,.footer-brand img,.Header img{image-rendering:auto;transform:translateZ(0);backface-visibility:hidden}.icon-btn,button,a{transition:color .18s ease,background-color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}.icon-btn:hover{transform:translateY(-1px)}.post-card,.card,article.post-card{transition:transform .22s ease,box-shadow .22s ease}.post-card:hover,.card:hover{transform:translateY(-3px)}:focus-visible{outline:2px solid #c98a1b;outline-offset:3px;border-radius:4px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
+<script>//<![CDATA[
+(function(){function brand(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.indexOf('Curious World Daily')>-1)n.nodeValue=n.nodeValue.replace(/Curious World Daily/g,'GistCosmos Team');if(n.nodeValue.indexOf('CURIOUS WORLD DAILY')>-1)n.nodeValue=n.nodeValue.replace(/CURIOUS WORLD DAILY/g,'GISTCOSMOS TEAM');}}brand();setTimeout(brand,800);setTimeout(brand,2000);})();
+//]]></script>
+<script>//<![CDATA[
+(function(){function clean(){document.querySelectorAll('footer h3,.site-footer h3').forEach(function(h){if(h.textContent.trim().toUpperCase()==='THE BRIEFING'&&h.parentElement)h.parentElement.style.display='none';});var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.indexOf('Curious World Daily')!==-1)n.nodeValue=n.nodeValue.replace(/Curious World Daily/g,'GistCosmos Team');if(n.nodeValue.indexOf('CURIOUS WORLD DAILY')!==-1)n.nodeValue=n.nodeValue.replace(/CURIOUS WORLD DAILY/g,'GISTCOSMOS TEAM');}}clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});setTimeout(clean,3000);})();
+//]]></script>
 </body>
 </html>
