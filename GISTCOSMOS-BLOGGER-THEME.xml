@@ -53,7 +53,7 @@
 </b:if>
 <!-- Robots: index real pages with large image previews for Discover;
      keep date archives, raw searches and error pages out of the index -->
-<b:if cond='data:blog.pageType == &quot;archive&quot; or data:blog.pageType == &quot;error_page&quot; or (data:blog.url + &quot;&quot;) contains &quot;/search?q=&quot;'>
+<b:if cond='data:blog.pageType == &quot;archive&quot; or data:blog.pageType == &quot;error_page&quot; or (data:blog.url + &quot;&quot;) contains &quot;/search?&quot; or data:blog.url == data:blog.homepageUrl + &quot;search&quot;'>
   <meta content='noindex,follow,max-image-preview:large' name='robots'/>
 <b:else/>
   <meta content='index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' name='robots'/>
@@ -278,7 +278,7 @@ html[data-theme='dark'] .gc-ticker{background:#191919}
   border-bottom:2px solid var(--text);padding-bottom:16px;margin-bottom:32px}
 .section-head h2{font-family:var(--serif);font-size:40px;line-height:1.05;margin:4px 0 0;font-weight:700}
 @media(min-width:768px){.section-head h2{font-size:48px}}
-.section-head .view-all{display:none;font-size:14px;font-weight:500;white-space:nowrap}
+.section-head .view-all{display:block;font-size:14px;font-weight:500;white-space:nowrap}
 @media(min-width:640px){.section-head .view-all{display:block}}
 .js .reveal{opacity:0;transform:translateY(14px)}
 .js .reveal.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s ease}
@@ -580,6 +580,11 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
 .gc-search-box input[type='text']{padding:16px 18px;line-height:1.6;letter-spacing:.02em}
 .gc-pager{margin:72px 0 12px}
 @media(max-width:900px){.gc-nav-inner{gap:28px}#gc-editor,.gc-recommended{padding-left:24px;padding-right:24px}}
+.widget.BlogSearch,.widget.BlogArchive,.widget.Attribution,.widget.ReportAbuse,.widget.PageList,.widget.Profile,.widget.FeaturedPost{display:none!important}
+@media(min-width:1024px){.footer-grid{grid-template-columns:1.6fr 1fr 1fr}}
+.post-card{transition:transform .22s ease,box-shadow .22s ease}
+.post-card.reveal.in:hover{transform:translateY(-3px)}
+.icon-btn:hover{transform:translateY(-1px)}
 @media(max-width:640px){
  body{font-size:16px;line-height:1.66}
  .wrap{padding-left:20px;padding-right:20px}
@@ -777,7 +782,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
             <b:widget-setting name='showTimestamp'>true</b:widget-setting>
             <b:widget-setting name='postsPerAd'>3</b:widget-setting>
             <b:widget-setting name='showBacklinks'>false</b:widget-setting>
-            <b:widget-setting name='showInlineAds'>true</b:widget-setting>
+            <b:widget-setting name='showInlineAds'>false</b:widget-setting>
             <b:widget-setting name='showReactions'>false</b:widget-setting>
           </b:widget-settings>
           <b:includable id='main' var='top'>
@@ -898,24 +903,22 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
               }
               </script>
               </b:if>
-              <nav aria-label='Breadcrumb' class='breadcrumb' itemscope='itemscope' itemtype='https://schema.org/BreadcrumbList'>
-                <span itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'>
-                  <a expr:href='data:blog.homepageUrl' itemprop='item'><span itemprop='name'>Home</span></a>
-                  <meta content='1' itemprop='position'/>
+              <nav aria-label='Breadcrumb' class='breadcrumb'>
+                <span>
+                  <a expr:href='data:blog.homepageUrl'>Home</a>
                 </span>
                 <span aria-hidden='true'>/</span>
                 <b:if cond='data:post.labels'>
                   <b:loop values='data:post.labels' var='label'>
                     <b:if cond='data:label.isFirst'>
-                      <span itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'>
-                        <a expr:href='data:label.url' itemprop='item'><span itemprop='name'><data:label.name/></span></a>
-                        <meta content='2' itemprop='position'/>
+                      <span>
+                        <a expr:href='data:label.url'><data:label.name/></a>
                       </span>
                       <span aria-hidden='true'>/</span>
                     </b:if>
                   </b:loop>
                 </b:if>
-                <span aria-current='page' itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'><span itemprop='name'><data:post.title/></span><meta expr:content='data:post.labels ? &quot;3&quot; : &quot;2&quot;' itemprop='position'/></span>
+                <span aria-current='page'><data:post.title/></span>
               </nav>
 
               <b:if cond='data:post.labels'>
@@ -1245,7 +1248,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
   </div>
 </b:includable>
         </b:widget>
-        <b:widget id='AdSense1' locked='false' title='' type='AdSense' version='2' visible='true'>
+        <b:widget id='AdSense1' locked='false' title='' type='AdSense' version='2' visible='false'>
           <b:includable id='main'>
   <div class='widget-content'>
     <b:if cond='data:adCode'>
@@ -1399,7 +1402,7 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
   </b:tag>
 </b:includable>
           </b:widget>
-          <b:widget id='AdSense2' locked='false' title='' type='AdSense' version='2' visible='true'>
+          <b:widget id='AdSense2' locked='false' title='' type='AdSense' version='2' visible='false'>
             <b:includable id='main'>
   <div class='widget-content'>
     <b:if cond='data:adCode'>
@@ -1499,11 +1502,11 @@ body{font-size:16.5px;line-height:1.68;letter-spacing:.012em;word-spacing:.015em
     <p class='label'>The Briefing</p>
     <h2>The world is talking.<br/>Get the best of it.</h2>
     <p>Trending stories, technology, entertainment and discoveries, delivered thoughtfully. No noise, just stories worth your attention.</p>
-    <form class='newsletter-form' data-newsletter='1'>
+    <form class='newsletter-form' data-newsletter='1' data-newsletter-endpoint='' novalidate='novalidate'>
       <input aria-label='Email address' placeholder='Your email address' required='required' type='email'/>
       <button class='btn-primary' type='submit'>Subscribe</button>
     </form>
-    <p class='newsletter-msg'/>
+    <p aria-live='polite' class='newsletter-msg' role='status'/>
   </div>
 </section>
 </main>
@@ -1627,22 +1630,25 @@ if(grid && !grid.querySelector('.post-card')){
   var empty=$('#gc-empty');if(empty)empty.style.display='block';
 }
 
-/* Newsletter forms (no backend on Blogger: store locally + confirm).
-   Connect a real provider (e.g. Brevo form action) before launch. */
+/* Newsletter: no provider is connected in this theme. Never claim success
+   or store addresses locally. Set data-newsletter-endpoint to a real HTTPS
+   provider endpoint (accepting JSON {email}) to enable genuine signup. */
 $$('form[data-newsletter]').forEach(function(form){
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var input=form.querySelector('input[type="email"]');
     var msg=form.parentNode?form.parentNode.querySelector('.newsletter-msg'):null;
     var email=input?input.value.trim():'';
-    if(!email)return;
-    try{
-      var list=JSON.parse(localStorage.getItem('gistcosmos-newsletter')||'[]');
-      if(list.indexOf(email)===-1)list.push(email);
-      localStorage.setItem('gistcosmos-newsletter',JSON.stringify(list));
-    }catch(err){}
-    if(msg){msg.textContent='Thank you. You are on the list for The Briefing.';msg.style.display='block';}
-    form.reset();
+    var endpoint=(form.getAttribute('data-newsletter-endpoint')||'').trim();
+    function show(text){if(msg){msg.textContent=text;msg.style.display='block';}}
+    if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show('Please enter a valid email address.');return;}
+    if(!endpoint){show('Newsletter signup is not open yet. Please check back soon.');return;}
+    var btn=form.querySelector('button[type="submit"]');
+    if(btn)btn.disabled=true;
+    fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email})})
+      .then(function(r){if(!r.ok)throw new Error('newsletter '+r.status);show('Thank you. Please check your inbox to confirm your subscription.');form.reset();})
+      .catch(function(){show('Signup could not be completed. Please try again later.');})
+      .then(function(){if(btn)btn.disabled=false;});
   });
 });
 
@@ -1721,42 +1727,38 @@ fetchFeed(null,8).then(function(posts){
 /* Homepage rails */
 var hero=$('#gc-hero');
 if(hero){
-  fetchFeed(null,12).then(function(posts){
+  fetchFeed('Featured',4).then(function(posts){
     if(!posts.length)return;
     var main=$('#gc-hero-main'),side=$('#gc-hero-side');
     if(main)main.innerHTML=cardHtml(posts[0],true);
     if(side)side.innerHTML=posts.slice(1,4).map(function(p){return cardHtml(p,false);}).join('');
     hero.hidden=false;watchReveal(hero);
 
-    var trending=$('#gc-trending'),tlist=$('#gc-trending-list');
-    var trendPosts=posts.slice(0,6);
-    if(trending&&tlist&&trendPosts.length>1){
-      tlist.innerHTML=trendPosts.map(function(p,i){
-        return '<div class="trending-item reveal"><div class="trending-num">'+(i+1)+'</div><div>'
-          +'<span class="label"><a href="/search/label/'+encodeURIComponent(p.category)+'">'+esc(p.category)+'</a></span>'
-          +'<h3><a href="'+esc(p.url)+'">'+esc(p.title)+'</a></h3>'
-          +'<p class="post-meta">'+esc(fmtDate(p.published))+'</p></div></div>';
-      }).join('');
-      trending.hidden=false;watchReveal(trending);
-    }
   }).catch(function(){});
 
-  /* Editor picks: label first, fallback to later latest posts */
+  /* Trending: strictly the Trending label */
+  fetchFeed('Trending',6).then(function(posts){
+    var trending=$('#gc-trending'),tlist=$('#gc-trending-list');
+    if(!trending||!tlist||!posts.length)return;
+    tlist.innerHTML=posts.slice(0,6).map(function(p,i){
+      return '<div class="trending-item reveal"><div class="trending-num">'+(i+1)+'</div><div>'
+        +'<span class="label"><a href="/search/label/'+encodeURIComponent(p.category)+'">'+esc(p.category)+'</a></span>'
+        +'<h3><a href="'+esc(p.url)+'">'+esc(p.title)+'</a></h3>'
+        +'<p class="post-meta">'+esc(fmtDate(p.published))+'</p></div></div>';
+    }).join('');
+    trending.hidden=false;watchReveal(trending);
+  }).catch(function(){});
+
+  /* Editor picks: strictly the Editor Picks label, no latest fallback */
   fetchFeed('Editor Picks',4).then(function(posts){
-    if(posts.length)return posts;
-    return fetchFeed(null,12).then(function(all){return all.slice(4,8);});
-  }).then(function(posts){
     var sec=$('#gc-editor'),gridEl=$('#gc-editor-grid');
     if(!sec||!gridEl||!posts.length)return;
     gridEl.innerHTML=posts.slice(0,4).map(function(p){return cardHtml(p,false);}).join('');
     sec.hidden=false;watchReveal(sec);
   }).catch(function(){});
 
-  /* Recommended: label first, fallback to a different slice of latest */
+  /* Recommended: strictly the Recommended label, no latest fallback */
   fetchFeed('Recommended',4).then(function(posts){
-    if(posts.length)return posts;
-    return fetchFeed(null,16).then(function(all){return all.slice(8,12).length?all.slice(8,12):all.slice().reverse().slice(0,4);});
-  }).then(function(posts){
     var sec=$('#gc-recommended'),gridEl=$('#gc-recommended-grid');
     if(!sec||!gridEl||!posts.length)return;
     gridEl.innerHTML=posts.slice(0,4).map(function(p){return cardHtml(p,false);}).join('');
@@ -1887,20 +1889,5 @@ if(topBtn)topBtn.addEventListener('click',function(){window.scrollTo({top:0,beha
 })();
 //]]>
 </script>
-<style>/* GC fixes 2026-12-29: hero flash, dark sidebar, residual default widgets */.reveal{animation:none!important;opacity:1!important;transform:none!important}.widget.BlogSearch,.widget.BlogArchive,.widget.Attribution,.widget.ReportAbuse,.widget.PageList,.widget.Profile,.widget.FeaturedPost{display:none!important}[data-theme=&#39;dark&#39;] aside .Header img,[data-theme=&#39;dark&#39;] .sidebar .Header img,[data-theme=&#39;dark&#39;] aside img[alt=&#39;Gist Cosmos&#39;]{background:#f7f1e3!important;padding:8px 12px;border-radius:10px}[data-theme=&#39;dark&#39;] input[type=&#39;search&#39;],[data-theme=&#39;dark&#39;] aside input,[data-theme=&#39;dark&#39;] .sidebar input{background:#1d1d1d!important;color:#f5efe2!important;border-color:#4a4a4a!important}</style>
-<script>//<![CDATA[
-(function(){function fix(){document.querySelectorAll('.byline-sub,.article-meta,.byline,.meta').forEach(function(el){if(el.textContent.indexOf('&#183;')>-1){el.textContent=el.textContent.replace(/\s*&#183;\s*/g,' \u00B7 ');}});var cur=document.querySelector('[aria-current="page"]');var h=document.querySelector('h1.article-title,h1.post-title,article h1,h1');if(cur&&h&&cur.textContent.trim()==='Story'){var t=h.textContent.trim();cur.textContent=t.length>72?t.slice(0,72).trim()+'\u2026':t;}var dek=document.querySelector('.article-standfirst,.standfirst,.post-snippet');if(dek){var s=dek.textContent.trim();if(s.slice(-3)==='...'){s=s.slice(0,-3).trim();var i=s.lastIndexOf(' ');if(i>40)s=s.slice(0,i);dek.textContent=s+'\u2026';}}}fix();setTimeout(fix,600);})();
-//]]></script>
-<style>[data-theme=dark] aside .Header img,[data-theme=dark] .sidebar .Header img{background:#f7f1e3!important;padding:8px 12px;border-radius:10px}[data-theme=dark] input[type=search],[data-theme=dark] aside input,[data-theme=dark] .sidebar input{background:#1d1d1d!important;color:#f5efe2!important;border-color:#4a4a4a!important}</style>
-<script>//<![CDATA[
-setTimeout(function(){document.querySelectorAll('.article-standfirst').forEach(function(el){el.textContent=el.textContent.trim().replace(/\.{3}\s*$/,'\u2026');});},1200);
-//]]></script>
-<style>/* GC refine: one newsletter, branding, Vercel-quality polish */body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}h1,h2,h3{letter-spacing:-.012em}.footer-grid&gt;div:last-child{display:none!important}@media(min-width:861px){.footer-grid{grid-template-columns:1.6fr 1fr 1fr!important}}.brand img,.footer-brand img,.Header img{image-rendering:auto;transform:translateZ(0);backface-visibility:hidden}.icon-btn,button,a{transition:color .18s ease,background-color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}.icon-btn:hover{transform:translateY(-1px)}.post-card,.card,article.post-card{transition:transform .22s ease,box-shadow .22s ease}.post-card:hover,.card:hover{transform:translateY(-3px)}:focus-visible{outline:2px solid #c98a1b;outline-offset:3px;border-radius:4px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
-<script>//<![CDATA[
-(function(){function brand(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.indexOf('Curious World Daily')>-1)n.nodeValue=n.nodeValue.replace(/Curious World Daily/g,'GistCosmos Team');if(n.nodeValue.indexOf('CURIOUS WORLD DAILY')>-1)n.nodeValue=n.nodeValue.replace(/CURIOUS WORLD DAILY/g,'GISTCOSMOS TEAM');}}brand();setTimeout(brand,800);setTimeout(brand,2000);})();
-//]]></script>
-<script>//<![CDATA[
-(function(){function clean(){document.querySelectorAll('footer h3,.site-footer h3').forEach(function(h){if(h.textContent.trim().toUpperCase()==='THE BRIEFING'&&h.parentElement)h.parentElement.style.display='none';});var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.indexOf('Curious World Daily')!==-1)n.nodeValue=n.nodeValue.replace(/Curious World Daily/g,'GistCosmos Team');if(n.nodeValue.indexOf('CURIOUS WORLD DAILY')!==-1)n.nodeValue=n.nodeValue.replace(/CURIOUS WORLD DAILY/g,'GISTCOSMOS TEAM');}}clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});setTimeout(clean,3000);})();
-//]]></script>
 </body>
 </html>
